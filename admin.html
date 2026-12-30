@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b2340">
+<title>Modération | NORD-UBANGI CONNECT</title>
+<style>
+:root{--navy:#0b2340;--blue:#145da0;--gold:#f0b83e;--ink:#182536;--muted:#64748b;--paper:#f3f6fa;--line:#e2e8f0;--white:#fff;--green:#16794b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}a{color:inherit;text-decoration:none}
+.demo{padding:9px 14px;text-align:center;background:#fff2cc;color:#674b08;font-size:.8rem;font-weight:750}
+header{background:var(--navy);color:#fff;padding:17px 20px}.head{max-width:1120px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:850;letter-spacing:.03em}.brand small{display:block;color:#c5d4e5;font-size:.68rem;letter-spacing:.1em}.back{border:1px solid #ffffff66;border-radius:9px;padding:8px 12px;font-size:.86rem}
+main{max-width:1120px;margin:auto;padding:30px 18px 55px}.eyebrow{color:var(--blue);font-size:.76rem;font-weight:850;letter-spacing:.13em;text-transform:uppercase}h1{margin:5px 0 4px;color:var(--navy);font-size:clamp(1.7rem,4vw,2.5rem);letter-spacing:-.03em}.intro{color:var(--muted);margin:0 0 22px}
+.warning{background:#fff;border:1px solid #f0d58a;border-left:4px solid var(--gold);padding:13px 15px;border-radius:10px;margin:18px 0 23px;color:#684b08;font-size:.9rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:22px}.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:17px}.stat b{display:block;color:var(--navy);font-size:1.8rem}.stat span{font-size:.85rem;color:var(--muted)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.tools input,.tools select{background:#fff;border:1px solid #cbd5e1;border-radius:9px;padding:11px;font:inherit;min-width:180px;flex:1}.layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.list,.detail{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}.panel-title{margin:0 0 12px;color:var(--navy);font-size:1.05rem}.item{border:1px solid var(--line);border-radius:11px;padding:13px;margin:10px 0;cursor:pointer}.item.active{border-color:var(--blue);background:#f1f7fd}.item h3{font-size:.98rem;margin:7px 0 4px;color:var(--navy)}.item p{margin:0;color:var(--muted);font-size:.83rem}.meta{font-size:.75rem;color:var(--muted)}.pill{display:inline-block;border-radius:30px;padding:3px 8px;font-size:.7rem;font-weight:800;background:#edf2f7;color:#475569}.pending{background:#fff3d5;color:#78530b}.accepted{background:#e7f6ee;color:#176b43}.rejected{background:#fdebea;color:#a1251c}.detail h2{margin:8px 0;color:var(--navy);font-size:1.35rem}.detail p{color:#475569}.field{margin:14px 0}.field strong{display:block;color:var(--navy);font-size:.83rem}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.btn{border:0;border-radius:9px;padding:11px 14px;font:700 .88rem system-ui;cursor:pointer}.approve{background:#16794b;color:white}.reject{background:#b42318;color:white}.neutral{background:#eaf1f8;color:var(--navy)}.empty{color:var(--muted);padding:20px 4px}.foot{color:var(--muted);font-size:.8rem;margin-top:22px;text-align:center}
+@media(max-width:720px){.stats{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}.head{align-items:flex-start}.back{white-space:nowrap}.detail{min-height:240px}}
+</style>
+</head>
+<body>
+<div class="demo">DÉMONSTRATION PUBLIQUE — cet écran n'est pas un espace administrateur sécurisé.</div>
+<header><div class="head"><a class="brand" href="index.html">NU · NORD-UBANGI CONNECT<small>INFORMATION • PARTICIPATION • PROXIMITÉ</small></a><a class="back" href="index.html">← Retour à l'accueil</a></div></header>
+<main>
+<div class="eyebrow">Espace de préparation</div>
+<h1>Tableau de modération</h1>
+<p class="intro">Examiner les propositions citoyennes avant toute éventuelle publication.</p>
+<div class="warning"><strong>Important :</strong> les exemples ci-dessous sont fictifs. Les actions Accepter et Refuser modifient uniquement cette démonstration dans votre navigateur. Aucune donnée n'est envoyée, enregistrée sur un serveur ou publiée.</div>
+<section class="stats" aria-label="Résumé des propositions">
+<div class="stat"><b id="countAll">3</b><span>Propositions de démonstration</span></div>
+<div class="stat"><b id="countPending">2</b><span>À examiner</span></div>
+<div class="stat"><b id="countDone">1</b><span>Décisions simulées</span></div>
+</section>
+<div class="tools"><input id="search" type="search" placeholder="Rechercher une proposition…" aria-label="Rechercher"><select id="filter" aria-label="Filtrer par statut"><option value="all">Tous les statuts</option><option value="pending">À examiner</option><option value="accepted">Acceptée (simulation)</option><option value="rejected">Refusée (simulation)</option></select></div>
+<div class="layout">
+<section class="list"><h2 class="panel-title">Propositions citoyennes</h2><div id="items"></div></section>
+<section class="detail" aria-live="polite"><h2 class="panel-title">Fiche d'examen</h2><div id="details" class="empty">Sélectionnez une proposition dans la liste pour consulter ses détails.</div></section>
+</div>
+<p class="foot">NORD-UBANGI CONNECT · Prototype indépendant · Nord-Ubangi, RDC</p>
+</main>
+<script>
+const records=[
+{id:1,title:"Initiative de nettoyage communautaire",category:"Vie communautaire",place:"Gbadolite",date:"Exemple — date à confirmer",source:"Source fictive à fournir par le contributeur",body:"Une association locale souhaiterait organiser une journée de salubrité dans son quartier. Les organisateurs, la date et le lieu exact restent à vérifier.",status:"pending"},
+{id:2,title:"Activité scolaire annoncée",category:"Éducation",place:"Territoire à préciser",date:"Exemple — date à confirmer",source:"Établissement à identifier",body:"Une proposition signale une activité éducative destinée aux élèves. Il faut confirmer l'établissement, les responsables et les informations pratiques avant toute publication.",status:"pending"},
+{id:3,title:"Rencontre sportive locale",category:"Culture et sport",place:"Gbadolite",date:"Exemple — date à confirmer",source:"Information fictive de démonstration",body:"Exemple de contribution déjà traitée dans cette maquette. Aucun événement réel n'est annoncé.",status:"accepted"}
+];
+let selected=1;
+const labels={pending:"À examiner",accepted:"Acceptée — simulation",rejected:"Refusée — simulation"};
+function render(){const q=document.getElementById('search').value.toLowerCase();const f=document.getElementById('filter').value;const shown=records.filter(r=>(f==='all'||r.status===f)&&[r.title,r.category,r.place].join(' ').toLowerCase().includes(q));document.getElementById('items').innerHTML=shown.length?shown.map(r=>`<article class="item ${r.id===selected?'active':''}" data-id="${r.id}" tabindex="0" role="button" aria-label="Examiner ${r.title}"><span class="pill ${r.status}">${labels[r.status]}</span><h3>${r.title}</h3><p>${r.category} · ${r.place}</p></article>`).join(''):'<p class="empty">Aucune proposition ne correspond à ce filtre.</p>';document.querySelectorAll('.item').forEach(el=>{const choose=()=>{selected=Number(el.dataset.id);render()};el.addEventListener('click',choose);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose()}})});const r=records.find(x=>x.id===selected);const d=document.getElementById('details');if(!r){d.innerHTML='<p class="empty">Sélectionnez une proposition pour consulter ses détails.</p>'}else{d.innerHTML=`<span class="pill ${r.status}">${labels[r.status]}</span><h2>${r.title}</h2><div class="field"><strong>Catégorie</strong>${r.category}</div><div class="field"><strong>Lieu indiqué</strong>${r.place}</div><div class="field"><strong>Date</strong>${r.date}</div><div class="field"><strong>Description</strong><p>${r.body}</p></div><div class="field"><strong>Source déclarée</strong><p>${r.source}</p></div><div class="warning">Avant une vraie publication : vérifier les faits, contacter la source si nécessaire, retirer les données personnelles et conserver une trace de la décision.</div><div class="actions"><button class="btn approve" id="accept" ${r.status==='accepted'?'disabled':''}>Simuler l'acceptation</button><button class="btn reject" id="decline" ${r.status==='rejected'?'disabled':''}>Simuler le refus</button><button class="btn neutral" id="reset">Remettre à examiner</button></div>`;}
+document.getElementById('countAll').textContent=records.length;document.getElementById('countPending').textContent=records.filter(r=>r.status==='pending').length;document.getElementById('countDone').textContent=records.filter(r=>r.status!=='pending').length;
+const accept=document.getElementById('accept'),decline=document.getElementById('decline'),reset=document.getElementById('reset');if(accept)accept.onclick=()=>change('accepted');if(decline)decline.onclick=()=>change('rejected');if(reset)reset.onclick=()=>change('pending');}
+function change(status){const r=records.find(x=>x.id===selected);if(r){r.status=status;render()}}
+document.getElementById('search').addEventListener('input',render);document.getElementById('filter').addEventListener('change',render);render();
+</script>
+</body>
+</html>
