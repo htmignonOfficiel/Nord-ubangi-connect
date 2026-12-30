@@ -85,6 +85,10 @@
         <input id="contribTitle" required maxlength="120" placeholder="Résumez votre information" style="width:100%;padding:11px;margin:6px 0 13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit">
         <label for="contribDetails"><strong>Description et source</strong></label>
         <textarea id="contribDetails" required minlength="20" maxlength="1500" rows="5" placeholder="Décrivez les faits, indiquez le lieu, la date et la source si possible." style="width:100%;padding:11px;margin:6px 0 13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;resize:vertical"></textarea>
+        <label for="contribMedia"><strong>Photos et vidéos (facultatif)</strong></label>
+        <input id="contribMedia" name="media" type="file" accept="image/*,video/*" multiple style="display:block;width:100%;padding:11px;margin:6px 0 8px;border:1px solid #cbd5e1;border-radius:9px;font:inherit">
+        <small style="display:block;color:#637184;margin-bottom:10px">Vous pouvez joindre plusieurs images ou vidéos. Aperçu local uniquement : les fichiers ne sont pas encore envoyés ni conservés.</small>
+        <div id="mediaPreview" aria-live="polite" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin:8px 0 14px"></div>
         <button class="btn primary" type="submit" style="cursor:pointer">Préparer ma proposition</button>
         <p id="contribMessage" role="status" aria-live="polite" style="font-size:.86rem;color:#73520a;margin:12px 0 0">Démonstration : le formulaire ne transmet ni n’enregistre encore les données.</p>
       </form>
@@ -99,11 +103,30 @@
     <div class="notice">Les contenus institutionnels, coordonnées des services, statistiques et annonces officielles seront ajoutés uniquement après vérification de leurs sources et obtention des autorisations nécessaires.</div>
   </main>
   <main id="apropos" style="padding-top:0"><h2>À propos du projet</h2><p class="sub">NORD-UBANGI CONNECT est actuellement un prototype indépendant destiné à illustrer une solution numérique d’information et de participation citoyenne. Il ne représente pas encore le Gouvernement provincial et ne doit pas être utilisé comme canal officiel.</p></main>
-  <footer><strong>NORD-UBANGI CONNECT</strong><br>Prototype indépendant • Nord-Ubangi, République démocratique du Congo<br><a href="admin.html" style="color:#ffd46d;text-decoration:underline">Voir la démonstration de modération</a><br>Conception et initiative : <strong>ATAHORA BANGO Mignon</strong><br>Contact : <a href="mailto:htmignonatahora@gmail.com" style="color:#ffd46d;text-decoration:underline">htmignonatahora@gmail.com</a><br>© 2026 — Version de démonstration</footer>
+  <footer><strong>NORD-UBANGI CONNECT</strong><br>Prototype indépendant • Nord-Ubangi, République démocratique du Congo<br><a href="admin.html" style="color:#ffd46d;text-decoration:underline">Voir la démonstration de modération</a><br>Conception et initiative : <strong>ATAHORA BANGO Mignon</strong><br>Contact : <a href="mailto:htmignonatahora@gmail.com" style="color:#ffd46d;text-decoration:underline">htmignonatahora@gmail.com</a><br>WhatsApp : <a href="https://wa.me/243828481079" style="color:#ffd46d;text-decoration:underline" target="_blank" rel="noopener">+243 828 481 079</a><br>© 2026 — Version de démonstration</footer>
   <script>
     const btn=document.getElementById('menuBtn'),nav=document.getElementById('navLinks');
     btn.addEventListener('click',()=>{const opened=nav.classList.toggle('open');btn.setAttribute('aria-expanded',String(opened));});
     nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');btn.setAttribute('aria-expanded','false');}));
+    const mediaInput=document.getElementById('contribMedia');
+    const mediaPreview=document.getElementById('mediaPreview');
+    let previewUrls=[];
+    mediaInput.addEventListener('change',()=>{
+      previewUrls.forEach(url=>URL.revokeObjectURL(url));
+      previewUrls=[];
+      mediaPreview.replaceChildren();
+      [...mediaInput.files].forEach(file=>{
+        const url=URL.createObjectURL(file); previewUrls.push(url);
+        const item=document.createElement('div');
+        item.style.cssText='border:1px solid #e2e8f0;border-radius:9px;padding:6px;overflow:hidden;background:#f8fafc';
+        const media=document.createElement(file.type.startsWith('video/')?'video':'img');
+        media.src=url; media.style.cssText='width:100%;height:100px;object-fit:cover;border-radius:6px';
+        if(media.tagName==='VIDEO'){media.controls=true;media.preload='metadata'}
+        const caption=document.createElement('small');
+        caption.textContent=file.name; caption.style.cssText='display:block;overflow-wrap:anywhere;color:#475569;font-size:.72rem;margin-top:4px';
+        item.append(media,caption); mediaPreview.append(item);
+      });
+    });
     document.getElementById('contributionForm').addEventListener('submit',event=>{
       event.preventDefault();
       const message=document.getElementById('contribMessage');
