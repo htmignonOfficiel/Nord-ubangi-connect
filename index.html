@@ -43,7 +43,7 @@
     <div class="nav">
       <a class="brand" href="#accueil"><span class="mark">NU</span><span>NORD-UBANGI CONNECT<small>INFORMATION • PARTICIPATION • PROXIMITÉ</small></span></a>
       <button class="menu" id="menuBtn" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
-      <nav id="navLinks"><a href="#accueil">Accueil</a><a href="#services">Services</a><a href="#province">Province</a><a href="#nora">NORA</a><a href="#apropos">À propos</a></nav>
+      <nav id="navLinks"><a href="#accueil">Accueil</a><a href="#services">Services</a><a href="#province">Province</a><a href="#nora">NORA</a><a href="#contribuer">Participer</a><a href="#apropos">À propos</a></nav>
     </div>
   </header>
   <section class="hero" id="accueil">
@@ -67,6 +67,29 @@
       <article class="tile"><div class="ico">📍</div><h3>Carte de la province</h3><p>Préparer une carte pour situer les localités, services et projets documentés.</p></article>
     </div>
   </main>
+  <main id="contribuer">
+    <div class="section-head"><div><h2>Votre voix compte</h2><p class="sub">Vous avez une information utile à partager ? Proposez-la à l’équipe de modération.</p></div></div>
+    <div class="band-inner" style="padding:0;grid-template-columns:1fr 1fr">
+      <div>
+        <div class="tile"><div class="ico">✍️</div><h3>Proposez une information</h3><p>Un fait local, une initiative communautaire, une activité ou un projet à faire connaître : chaque proposition sera examinée avant publication.</p></div>
+        <div class="notice" style="margin-top:14px"><strong>Notre engagement :</strong> aucune contribution citoyenne ne sera publiée automatiquement. La vérification, la protection des personnes et le respect de la vie privée passent avant la rapidité.</div>
+      </div>
+      <form class="tile" id="contributionForm">
+        <label for="contribName"><strong>Votre nom (facultatif)</strong></label>
+        <input id="contribName" name="name" maxlength="80" placeholder="Nom ou organisation" style="width:100%;padding:11px;margin:6px 0 13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit">
+        <label for="contribCategory"><strong>Catégorie</strong></label>
+        <select id="contribCategory" required style="width:100%;padding:11px;margin:6px 0 13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit">
+          <option value="">Choisir une catégorie</option><option>Vie communautaire</option><option>Éducation</option><option>Santé</option><option>Culture et sport</option><option>Développement local</option><option>Autre</option>
+        </select>
+        <label for="contribTitle"><strong>Titre de l’information</strong></label>
+        <input id="contribTitle" required maxlength="120" placeholder="Résumez votre information" style="width:100%;padding:11px;margin:6px 0 13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit">
+        <label for="contribDetails"><strong>Description et source</strong></label>
+        <textarea id="contribDetails" required minlength="20" maxlength="1500" rows="5" placeholder="Décrivez les faits, indiquez le lieu, la date et la source si possible." style="width:100%;padding:11px;margin:6px 0 13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;resize:vertical"></textarea>
+        <button class="btn primary" type="submit" style="cursor:pointer">Préparer ma proposition</button>
+        <p id="contribMessage" role="status" aria-live="polite" style="font-size:.86rem;color:#73520a;margin:12px 0 0">Démonstration : le formulaire ne transmet ni n’enregistre encore les données.</p>
+      </form>
+    </div>
+  </main>
   <section class="band" id="nora"><div class="band-inner">
     <div><div class="eyebrow" style="color:#145da0">Votre guide numérique</div><h2>Découvrez NORA</h2><p class="sub">NORA est le nom proposé pour l’assistante numérique du projet. À terme, elle pourra aider les visiteurs à comprendre les rubriques et retrouver les informations publiées et vérifiées.</p></div>
     <div class="nora"><div class="nora-top"><div class="nora-avatar">N</div><div><strong>NORA</strong><br><span class="status">Concept en préparation</span></div></div><p>Bonjour ! Je serai votre guide sur NORD-UBANGI CONNECT. Cette démonstration ne fournit pas encore de réponses automatisées.</p></div>
@@ -81,6 +104,12 @@
     const btn=document.getElementById('menuBtn'),nav=document.getElementById('navLinks');
     btn.addEventListener('click',()=>{const opened=nav.classList.toggle('open');btn.setAttribute('aria-expanded',String(opened));});
     nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');btn.setAttribute('aria-expanded','false');}));
+    document.getElementById('contributionForm').addEventListener('submit',event=>{
+      event.preventDefault();
+      const message=document.getElementById('contribMessage');
+      if(!event.currentTarget.reportValidity()) return;
+      message.textContent='Votre proposition est prête dans cette démonstration. Elle n’a pas été envoyée : un espace sécurisé de réception et de modération devra être connecté avant la mise en service.';
+    });
   </script>
 </body>
 </html>
