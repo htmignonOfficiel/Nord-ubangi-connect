@@ -38,7 +38,7 @@ const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'
 const date=v=>v?new Date(v).toLocaleString('fr-FR'):'Non précisée';
 function msg(id,s){$(id).textContent=s}
 function statusLabel(s){return s==='approved'?'Approuvée':s==='rejected'?'Refusée':'En attente'}
-async function checkSession(){const {data:{session}}=await client.auth.getSession();if(session)await authorize(session)}
+async function checkSession(){const {data:{session}}=await client.auth.getSession();if(session){const {data,error}=await client.auth.refreshSession();if(!error&&data.session)await authorize(data.session);else await authorize(session)}}
 async function authorize(session){const {data:{user},error}=await client.auth.getUser();if(error||!user||user.app_metadata?.role!=='admin'){await client.auth.signOut();$('app').classList.add('hidden');$('login').classList.remove('hidden');msg('loginMsg',"Accès refusé : ce compte ne possède pas le rôle administrateur.");return} $('login').classList.add('hidden');$('app').classList.remove('hidden');msg('who','Connecté : '+(user.email||'administrateur'));await load()}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;msg('loginMsg','Connexion en cours…');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('loginBtn').disabled=false;if(error){msg('loginMsg','Connexion impossible. Vérifiez l’adresse, le mot de passe et la confirmation du compte.');return}await authorize(data.session)});
 $('logout').onclick=async()=>{await client.auth.signOut();rows=[];$('app').classList.add('hidden');$('login').classList.remove('hidden');$('password').value='';msg('loginMsg','Vous êtes déconnecté.')};
