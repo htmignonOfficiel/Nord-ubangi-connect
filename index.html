@@ -77,6 +77,8 @@
       <form class="tile" id="contributionForm">
         <label for="contribName"><strong>Votre nom (facultatif)</strong></label>
         <input id="contribName" name="name" maxlength="80" placeholder="Nom ou organisation" style="width:100%;padding:11px;margin:6px 0 13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit">
+        <label for="contribContact"><strong>Contact (facultatif)</strong></label>
+        <input id="contribContact" maxlength="120" placeholder="Téléphone ou e-mail pour vous joindre" style="width:100%;padding:11px;margin:6px 0 13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit">
         <label for="contribCategory"><strong>Catégorie</strong></label>
         <select id="contribCategory" required style="width:100%;padding:11px;margin:6px 0 13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit">
           <option value="">Choisir une catégorie</option><option>Vie communautaire</option><option>Éducation</option><option>Santé</option><option>Culture et sport</option><option>Développement local</option><option>Autre</option>
@@ -87,10 +89,10 @@
         <textarea id="contribDetails" required minlength="20" maxlength="1500" rows="5" placeholder="Décrivez les faits, indiquez le lieu, la date et la source si possible." style="width:100%;padding:11px;margin:6px 0 13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;resize:vertical"></textarea>
         <label for="contribMedia"><strong>Photos et vidéos (facultatif)</strong></label>
         <input id="contribMedia" name="media" type="file" accept="image/*,video/*" multiple style="display:block;width:100%;padding:11px;margin:6px 0 8px;border:1px solid #cbd5e1;border-radius:9px;font:inherit">
-        <small style="display:block;color:#637184;margin-bottom:10px">Vous pouvez joindre plusieurs images ou vidéos. Aperçu local uniquement : les fichiers ne sont pas encore envoyés ni conservés.</small>
+        <small style="display:block;color:#637184;margin-bottom:10px">Jusqu’à 5 photos ou vidéos, 25 Mo maximum par fichier. Les médias sont stockés en privé et ne sont pas visibles publiquement avant validation.</small>
         <div id="mediaPreview" aria-live="polite" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin:8px 0 14px"></div>
-        <button class="btn primary" type="submit" style="cursor:pointer">Préparer ma proposition</button>
-        <p id="contribMessage" role="status" aria-live="polite" style="font-size:.86rem;color:#73520a;margin:12px 0 0">Démonstration : le formulaire ne transmet ni n’enregistre encore les données.</p>
+        <button class="btn primary" id="submitContribution" type="submit" style="cursor:pointer">Envoyer ma proposition</button>
+        <p id="contribMessage" role="status" aria-live="polite" style="font-size:.86rem;color:#73520a;margin:12px 0 0">Votre proposition sera enregistrée en attente de vérification. Elle ne sera pas publiée automatiquement.</p>
       </form>
     </div>
   </main>
@@ -104,7 +106,11 @@
   </main>
   <main id="apropos" style="padding-top:0"><h2>À propos du projet</h2><p class="sub">NORD-UBANGI CONNECT est actuellement un prototype indépendant destiné à illustrer une solution numérique d’information et de participation citoyenne. Il ne représente pas encore le Gouvernement provincial et ne doit pas être utilisé comme canal officiel.</p></main>
   <footer><strong>NORD-UBANGI CONNECT</strong><br>Prototype indépendant • Nord-Ubangi, République démocratique du Congo<br><a href="admin.html" style="color:#ffd46d;text-decoration:underline">Voir la démonstration de modération</a><br>Conception et initiative : <strong>ATAHORA BANGO Mignon</strong><br>Contact : <a href="mailto:htmignonatahora@gmail.com" style="color:#ffd46d;text-decoration:underline">htmignonatahora@gmail.com</a><br>WhatsApp : <a href="https://wa.me/243828481079" style="color:#ffd46d;text-decoration:underline" target="_blank" rel="noopener">+243 828 481 079</a><br>© 2026 — Version de démonstration</footer>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    const SUPABASE_URL='https://kozdvwmdpgnhqywkrdbe.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY='sb_publishable__G9hbCOjrt9Rzg2glleSMw_2AS9JFE1';
+    const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
     const btn=document.getElementById('menuBtn'),nav=document.getElementById('navLinks');
     btn.addEventListener('click',()=>{const opened=nav.classList.toggle('open');btn.setAttribute('aria-expanded',String(opened));});
     nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');btn.setAttribute('aria-expanded','false');}));
@@ -127,11 +133,63 @@
         item.append(media,caption); mediaPreview.append(item);
       });
     });
-    document.getElementById('contributionForm').addEventListener('submit',event=>{
+    document.getElementById('contributionForm').addEventListener('submit',async event=>{
       event.preventDefault();
+      const form=event.currentTarget;
       const message=document.getElementById('contribMessage');
-      if(!event.currentTarget.reportValidity()) return;
-      message.textContent='Votre proposition est prête dans cette démonstration. Elle n’a pas été envoyée : un espace sécurisé de réception et de modération devra être connecté avant la mise en service.';
+      const submitButton=document.getElementById('submitContribution');
+      if(!form.reportValidity()) return;
+      const files=[...mediaInput.files];
+      if(files.length>5){message.textContent='Veuillez joindre au maximum 5 fichiers.';return;}
+      const maxBytes=25*1024*1024;
+      if(files.some(file=>file.size>maxBytes)){message.textContent='Chaque fichier doit faire 25 Mo maximum.';return;}
+      if(files.some(file=>!['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'].includes(file.type))){
+        message.textContent='Format non accepté. Utilisez JPG, PNG, WEBP, GIF, MP4 ou WEBM.';return;
+      }
+      submitButton.disabled=true;
+      submitButton.textContent='Envoi en cours…';
+      message.textContent='Enregistrement de votre proposition et de vos médias…';
+      const submissionId=crypto.randomUUID();
+      const mediaPaths=[];
+      try{
+        for(const file of files){
+          const safeName=file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]/g,'_').slice(0,100)||'media';
+          const path='pending/'+submissionId+'/'+Date.now()+'-'+safeName;
+          const {error:uploadError}=await supabaseClient.storage.from('citizen-media').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});
+          if(uploadError) throw uploadError;
+          mediaPaths.push(path);
+        }
+        const categoryMap={
+          'Vie communautaire':'other',
+          'Éducation':'information',
+          'Santé':'information',
+          'Culture et sport':'other',
+          'Développement local':'development',
+          'Autre':'other'
+        };
+        const payload={
+          id:submissionId,
+          title:document.getElementById('contribTitle').value.trim(),
+          body:document.getElementById('contribDetails').value.trim(),
+          category:categoryMap[document.getElementById('contribCategory').value]||'other',
+          author_name:document.getElementById('contribName').value.trim()||null,
+          contact:document.getElementById('contribContact').value.trim()||null,
+          media_paths:mediaPaths,
+          status:'pending'
+        };
+        const {error:insertError}=await supabaseClient.from('citizen_submissions').insert(payload);
+        if(insertError) throw insertError;
+        form.reset();
+        mediaPreview.replaceChildren();
+        previewUrls.forEach(url=>URL.revokeObjectURL(url));previewUrls=[];
+        message.textContent='Merci ! Votre proposition a bien été reçue et enregistrée. Elle restera en attente de vérification avant toute publication.';
+      }catch(error){
+        console.error('Contribution submission failed:',error);
+        message.textContent='L’envoi a échoué. Vérifiez votre connexion puis réessayez. Si le problème persiste, contactez le responsable du projet.';
+      }finally{
+        submitButton.disabled=false;
+        submitButton.textContent='Envoyer ma proposition';
+      }
     });
   </script>
 </body>
